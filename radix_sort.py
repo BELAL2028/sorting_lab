@@ -1,6 +1,6 @@
-"""Algorithm 05 - Radix Sort (LSD).        Owner: TODO (write your name)
+"""Algorithm 05 - Radix Sort (LSD).        Owner: Belal Abdelsatar
 
-YOUR JOB: complete _radix_sort() and _stable_digit_sort() below. Do not change
+The algorithm is in _radix_sort() and _stable_digit_sort() below. Do not change
 sort(), because main.py calls it the same way in all five algorithm files.
 """
 
@@ -37,23 +37,47 @@ def sort(data: list[int], trace: bool = False) -> dict:
 def _radix_sort(values: list[int], steps: list[str], trace: bool) -> list[int]:
     """Return a new sorted list. values is never empty here.
 
-    TODO (owner):
-      1. Start with exp = 1 (ones), then 10 (tens), 100 (hundreds), ...
-      2. Repeat while max(values) // exp > 0:
-             values = _stable_digit_sort(values, exp)
-             if trace:
-                 steps.append(f"after the {exp}s digit: {values}")
-             exp *= 10
-      3. return values
+    One stable pass per digit, from the ones digit to the largest value's last digit.
     """
-    raise NotImplementedError  # TODO: delete this line when you finish
+    largest = max(values)
+    exp = 1                        # 1 = ones, 10 = tens, 100 = hundreds, ...
+
+    while largest // exp > 0:      # the largest value still has a digit here
+        values = _stable_digit_sort(values, exp)
+        if trace:
+            steps.append(f"after the {exp}s digit: {values}")
+        exp *= 10
+
+    return values
 
 
 def _stable_digit_sort(values: list[int], exp: int) -> list[int]:
     """Return a new list ordered by one digit only: digit = (value // exp) % 10.
 
-    TODO (owner): use counting sort on the digit (Section 6), so k = 9.
-    Walk from RIGHT to LEFT in the placing step to keep it stable. Write it here:
-    do not import counting_sort.py, so the two files stay independent.
+    This is counting sort on the digit, so k = 9.
     """
-    raise NotImplementedError  # TODO: delete this line when you finish
+    # Count: count[d] = how many values have the digit d.
+    count = [0] * 10
+    for x in values:
+        count[(x // exp) % 10] += 1
+
+    # Running sum: count[d] = how many values have a digit <= d.
+    for d in range(1, 10):
+        count[d] += count[d - 1]
+
+    # Place: from RIGHT to LEFT, so values with equal digits keep their order.
+    output = [0] * len(values)
+    for x in reversed(values):
+        d = (x // exp) % 10
+        output[count[d] - 1] = x
+        count[d] -= 1
+
+    return output
+
+
+if __name__ == "__main__":
+    # Quick self-test on the project's test input (run: python radix_sort.py)
+    r = sort([170, 45, 75, 90, 802, 24, 2, 66], trace=True)
+    for line in r["trace"]:
+        print(line)
+    print("result:", r["sorted_array"])

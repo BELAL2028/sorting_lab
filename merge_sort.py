@@ -1,6 +1,6 @@
-"""Algorithm 02 - Merge Sort.        Owner: TODO (write your name)
+"""Algorithm 02 - Merge Sort.        Owner: Zyad Sabry
 
-YOUR JOB: complete _merge_sort() and _merge() below. Do not change sort(),
+The algorithm is in _merge_sort() and _merge() below. Do not change sort(),
 because main.py calls it the same way in all five algorithm files.
 """
 
@@ -33,14 +33,18 @@ def sort(data: list[int], trace: bool = False) -> dict:
 def _merge_sort(values: list[int], steps: list[str], trace: bool) -> tuple[list[int], int]:
     """Return (sorted list, number of key comparisons).
 
-    TODO (owner): divide and conquer.
-      1. Base case: 0 or 1 element is already sorted, with 0 comparisons.
-      2. Split at mid = len(values) // 2: left = values[:mid], right = values[mid:]
-         (the brief fixes this split, and a different one changes the counts).
-      3. Sort each half with _merge_sort, then join them with _merge.
-      4. Total = left comparisons + right comparisons + merge comparisons.
+    Divide and conquer: split at mid = n // 2, sort each half, then merge them.
     """
-    raise NotImplementedError  # TODO: delete this line when you finish
+    n = len(values)
+    if n <= 1:                     # base case: already sorted, 0 comparisons
+        return list(values), 0
+
+    mid = n // 2
+    left, left_comparisons = _merge_sort(values[:mid], steps, trace)
+    right, right_comparisons = _merge_sort(values[mid:], steps, trace)
+    merged, merge_comparisons = _merge(left, right, steps, trace)
+
+    return merged, left_comparisons + right_comparisons + merge_comparisons
 
 
 def _merge(
@@ -48,14 +52,44 @@ def _merge(
 ) -> tuple[list[int], int]:
     """Merge two sorted lists and return (merged list, number of key comparisons).
 
-    TODO (owner):
-      1. Compare left[i] with right[j], count it, and copy the smaller one.
-      2. On a tie take the LEFT element, so use left[i] <= right[j].
-         Careful: the Section 5 slide uses <, which takes the right element on
-         ties. The project brief asks for the left one, so follow the brief.
-      3. Copy what is left over without counting.
-      4. Record every merge:
-             if trace:
-                 steps.append(f"merge {left} + {right} -> {merged}")
+    On a tie the LEFT element is taken (left[i] <= right[j]), so the sort is stable.
+    The index tests (i < len(left), j < len(right)) are not key comparisons.
     """
-    raise NotImplementedError  # TODO: delete this line when you finish
+    merged: list[int] = []
+    i = 0                          # next element of left
+    j = 0                          # next element of right
+    comparisons = 0                # number of key comparisons (left[i] vs right[j])
+
+    while i < len(left) and j < len(right):
+        comparisons += 1
+        if left[i] <= right[j]:
+            merged.append(left[i])
+            i += 1
+        else:
+            merged.append(right[j])
+            j += 1
+
+    # One half is finished: copy the rest of the other one without comparing.
+    merged.extend(left[i:])
+    merged.extend(right[j:])
+
+    if trace:
+        steps.append(f"merge {left} + {right} -> {merged} (comparisons: {comparisons})")
+
+    return merged, comparisons
+
+
+if __name__ == "__main__":
+    # Quick self-test on the project's test inputs (run: python merge_sort.py)
+    tests = {
+        "n=8 Section 5": [9, 3, 7, 5, 6, 4, 8, 2],
+        "n=10 sorted":   list(range(1, 11)),
+        "n=10 reversed": list(range(10, 0, -1)),
+        "n=10 test":     [38, 27, 43, 3, 9, 82, 10, 15, 64, 51],
+    }
+    for name, arr in tests.items():
+        r = sort(arr, trace=True)
+        print(f"--- {name}: comparisons = {r['comparisons']}")
+        for line in r["trace"]:
+            print("   ", line)
+        print("    result:", r["sorted_array"])

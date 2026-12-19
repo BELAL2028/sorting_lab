@@ -1,4 +1,4 @@
-"""Algorithm 03 - Quick Sort.        Owner: TODO (write your name)
+"""Algorithm 03 - Quick Sort.        Owner: Ibrahem Mohamed
 
 YOUR JOB: complete _quick_sort() and _partition() below. Do not change sort(),
 because main.py calls it the same way in all five algorithm files.
@@ -47,7 +47,15 @@ def _quick_sort(values: list, low: int, high: int, steps: list[str], trace: bool
          and add their comparisons to the total.
       4. return the total
     """
-    raise NotImplementedError  # TODO: delete this line when you finish
+    if high - low < 2:
+        return 0
+
+    split, comparisons = _partition(values, low, high, steps, trace)
+
+    comparisons += _quick_sort(values, low, split, steps, trace)
+    comparisons += _quick_sort(values, split + 1, high, steps, trace)
+
+    return comparisons
 
 
 def _partition(
@@ -82,4 +90,33 @@ def _partition(
             if trace:
                 steps.append(f"pivot {pivot} -> index {j}: {values[:-1]}")
     """
-    raise NotImplementedError  # TODO: delete this line when you finish
+    pivot = values[low]
+    i = low
+    j = high
+    comparisons = 0
+
+    while i < j:
+        # Move i at least once, then continue while values[i] <= pivot.
+        i += 1
+        comparisons += 1
+        while values[i] <= pivot:
+            i += 1
+            comparisons += 1
+
+        # Move j at least once, then continue while values[j] > pivot.
+        j -= 1
+        comparisons += 1
+        while values[j] > pivot:
+            j -= 1
+            comparisons += 1
+
+        if i < j:
+            values[i], values[j] = values[j], values[i]
+
+    # Put the pivot into its final position.
+    values[low], values[j] = values[j], values[low]
+
+    if trace:
+        steps.append(f"pivot {pivot} -> index {j}: {values[:-1]}")
+
+    return j, comparisons

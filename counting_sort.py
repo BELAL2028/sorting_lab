@@ -1,6 +1,6 @@
-"""Algorithm 04 - Counting Sort.        Owner: TODO (write your name)
+"""Algorithm 04 - Counting Sort.        Owner: Nour Allah
 
-YOUR JOB: complete _counting_sort() below. Do not change sort(), because
+The algorithm is in _counting_sort() below. Do not change sort(), because
 main.py calls it the same way in all five algorithm files.
 """
 
@@ -36,18 +36,39 @@ def sort(data: list[int], trace: bool = False) -> dict:
 def _counting_sort(values: list[int], steps: list[str], trace: bool) -> list[int]:
     """Return a new sorted list. values is never empty here, and k = max(values).
 
-    TODO (owner): the three steps from Section 6.
-      1. Count: c[v] = how many times v appears (c has k + 1 cells).
-             if trace:
-                 steps.append(f"c = {c}")
-      2. Running sum: s[v] = how many numbers are <= v. Build s as a new list
-         so that c stays unchanged. Record it NOW, because step 3 changes s.
-             if trace:
-                 steps.append(f"s = {s}")
-      3. Place: walk the input from RIGHT to LEFT (this keeps the sort stable),
-         put each x at B[s[x] - 1], then decrease s[x] by 1.
-             if trace:
-                 steps.append(f"B = {B}")
-      4. return B
+    Three steps: count (c), running sum (s), place into the output (B).
     """
-    raise NotImplementedError  # TODO: delete this line when you finish
+    n = len(values)
+    k = max(values)
+
+    # Step 1 - count: c[v] = how many times v appears.
+    c = [0] * (k + 1)
+    for x in values:
+        c[x] += 1
+    if trace:
+        steps.append(f"c = {c}")
+
+    # Step 2 - running sum: s[v] = how many numbers are <= v.
+    s = list(c)                    # a new list, so c stays unchanged
+    for v in range(1, k + 1):
+        s[v] += s[v - 1]
+    if trace:
+        steps.append(f"s = {s}")   # recorded now, because step 3 changes s
+
+    # Step 3 - place: from RIGHT to LEFT, so equal numbers keep their order.
+    B = [0] * n
+    for x in reversed(values):
+        B[s[x] - 1] = x            # s[x] numbers are <= x, so x goes to index s[x] - 1
+        s[x] -= 1                  # the next equal x goes one place to the left
+    if trace:
+        steps.append(f"B = {B}")
+
+    return B
+
+
+if __name__ == "__main__":
+    # Quick self-test on the project's test input (run: python counting_sort.py)
+    r = sort([4, 1, 3, 4, 0, 2, 1, 4], trace=True)
+    for line in r["trace"]:
+        print(line)
+    print("result:", r["sorted_array"])
