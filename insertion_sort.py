@@ -1,6 +1,6 @@
 """Algorithm 01 - Insertion Sort.        Owner: Omar Hossam Mohamed Mostafa
 
-My JOB: complete _insertion_sort() below. Do not change sort(), because
+The algorithm is in _insertion_sort() below. Do not change sort(), because
 main.py calls it the same way in all five algorithm files.
 """
 

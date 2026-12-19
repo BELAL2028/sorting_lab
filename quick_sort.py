@@ -1,6 +1,6 @@
 """Algorithm 03 - Quick Sort.        Owner: Ibrahem Mohamed
 
-YOUR JOB: complete _quick_sort() and _partition() below. Do not change sort(),
+The algorithm is in _quick_sort() and _partition() below. Do not change sort(),
 because main.py calls it the same way in all five algorithm files.
 """
 
@@ -40,12 +40,9 @@ def _quick_sort(values: list, low: int, high: int, steps: list[str], trace: bool
 
     values[high] is not part of the range: it is the infinity, or an old pivot.
 
-    TODO (owner):
-      1. If the range has fewer than 2 elements (high - low < 2), return 0.
-      2. split, comparisons = _partition(values, low, high, steps, trace)
-      3. Sort the left side (low, split) and the right side (split + 1, high),
-         and add their comparisons to the total.
-      4. return the total
+    Divide and conquer: partition puts the pivot in its final place (split), then
+    the left side (low, split) and the right side (split + 1, high) are sorted.
+    A range of fewer than 2 elements is already sorted.
     """
     if high - low < 2:
         return 0
@@ -63,32 +60,14 @@ def _partition(
 ) -> tuple[int, int]:
     """Partition around the first element and return (final pivot index, comparisons).
 
-    TODO (owner): translate the partition from Section 5 (slide 34) line by line.
-    Do not replace it with another partition from the internet.
+    This is the partition from Section 5 (slide 34), with pivot = A[l]:
+      - i moves right past elements <= pivot, and j moves left past elements > pivot.
+      - If i and j have not crossed, A[i] and A[j] are on the wrong sides: swap them.
+      - When they cross, j is the pivot's final index: swap A[l] with A[j].
 
-        partition(l, h)
-        {
-            pivot = A[l];
-            i = l; j = h;
-            while (i < j)
-            {
-                do { i++; } while (A[i] <= pivot);
-                do { j--; } while (A[j] > pivot);
-                if (i < j) swap(A[i], A[j]);
-            }
-            swap(A[l], A[j]);
-            return j;
-        }
-
-      * Python has no do-while. Move the index once, then loop:
-            i += 1
-            comparisons += 1
-            while values[i] <= pivot: ...move i and count again...
-      * Count every A[i] <= pivot and every A[j] > pivot. (i < j) compares
-        indexes, not elements, so it is not counted.
-      * After the final swap, record the array without the infinity:
-            if trace:
-                steps.append(f"pivot {pivot} -> index {j}: {values[:-1]}")
+    Python has no do-while, so each index moves once before its while loop.
+    Every A[i] <= pivot and A[j] > pivot test is counted, also when A[i] is the
+    infinity. The test i < j compares indexes, not elements, so it is not counted.
     """
     pivot = values[low]
     i = low
