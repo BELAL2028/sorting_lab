@@ -1,7 +1,13 @@
 # dealing with type annotations
 from __future__ import annotations
 
-algorithm_name="Countind Sort"
+ALGORITHM_NAME = "Counting Sort"
+
+NOTES = """\
+c     : c[v] = how many times the value v appears.
+s     : running sum of c, so s[v] = how many values are <= v.
+Stable: the input is read from right to left, so equal values keep their order.
+Time  : Theta(n + k), where k is the largest value. Elements are never compared."""
 
 # Main called function 
 def sort(data: list[int], trace: bool = False) -> dict:
@@ -14,7 +20,7 @@ def sort(data: list[int], trace: bool = False) -> dict:
     output = _counting_sort_(values, steps, trace)if values else[]
 
     return{
-    "algorithm": algorithm_name,
+    "algorithm": ALGORITHM_NAME,
     "sorted_array": output,
     "comparisons": None,
     "trace": steps, 
@@ -50,7 +56,8 @@ def _counting_sort_(values: list[int], steps: list[str], trace: bool) -> list[in
     return b 
 
 # an example to test the code
-r = sort([4, 1, 3, 4, 0, 2, 1, 4], trace = True)
-for line in r["trace"]:
-   print(line)
-print("result:",r["sorted_array"])
+if __name__ == "__main__":
+    r = sort([4, 1, 3, 4, 0, 2, 1, 4], trace = True)
+    for line in r["trace"]:
+        print(line)
+    print("result:",r["sorted_array"])
